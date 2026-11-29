@@ -220,7 +220,7 @@ A cream-and-navy neutral world. Status is a single danger red.
 - **Table** (Slab 700, 1.125rem, 1.1): group headings (Recently added, Top teams, filter groups), sheet titles, team counts, chip close mark.
 - **Button** (Inter 600, 1rem): primary button label.
 - **Body** (Inter 400, 0.875rem, 1.3): default text, inputs, buttons (weight 500), the player name in rows (500), sync detail.
-- **Label** (Inter 600, 0.75rem, uppercase, 0.08em tracking): tile labels, field labels, fact labels, the "shown" line, sync status. Hints, errors, the required note, badge and tag use the same 0.75rem size without the uppercase transform.
+- **Label** (Inter 600, 0.75rem, uppercase, 0.08em tracking): tile labels, field labels, fact labels, the "shown" line (0.05em tracking, so it fits one line at 360 dp), sync status. Hints, errors, the required note, badge and tag use the same 0.75rem size without the uppercase transform.
 
 ### Named Rules
 **The Six Sizes Rule.** Only label, body, button, table, stat and title sizes exist, each a `--type-*` token. A new size is a new token.
