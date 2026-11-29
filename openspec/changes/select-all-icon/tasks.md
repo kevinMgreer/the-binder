@@ -1,7 +1,7 @@
 ## 1. Tests first (red)
 
-- [ ] 1.1 `src/app/bulk-edit.test.tsx`: in a new test (or the "Select all takes the cards the search shows" test), assert the bar's button named "Select all" has empty `textContent`, holds an `svg` with `aria-hidden="true"`, and still selects the 2 cards the search shows. The existing `click("Select all")` calls keep working because they look the button up by name. Verify: `npx vitest run src/app/bulk-edit.test.tsx` fails on the base on the new assertions only.
-- [ ] 1.2 `e2e/bulk-edit.spec.ts` (already 360x800): add a test that selects 3 rows, checks the bar contains "3 selected", the bar is at most 56px high, the "Select all" button is at least 48 by 48 px, and the `.shown` text is not truncated (`scrollWidth <= clientWidth` on each span of `.selection-bar .shown`). Verify: `npx playwright test e2e/bulk-edit.spec.ts` fails on the base on the truncation check.
+- [x] 1.1 `src/app/bulk-edit.test.tsx`: in a new test (or the "Select all takes the cards the search shows" test), assert the bar's button named "Select all" has empty `textContent`, holds an `svg` with `aria-hidden="true"`, and still selects the 2 cards the search shows. The existing `click("Select all")` calls keep working because they look the button up by name. Verify: `npx vitest run src/app/bulk-edit.test.tsx` fails on the base on the new assertions only.
+- [x] 1.2 `e2e/bulk-edit.spec.ts` (already 360x800): add a test that selects 3 rows, checks the bar contains "3 selected", the bar is at most 56px high, the "Select all" button is at least 48 by 48 px, and the `.shown` text is not truncated (`scrollWidth <= clientWidth` on each span of `.selection-bar .shown`). Verify: `npx playwright test e2e/bulk-edit.spec.ts` fails on the base on the truncation check.
 
 ## 2. Build
 

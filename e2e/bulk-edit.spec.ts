@@ -15,6 +15,22 @@ test("Select all on 5,000 cards counts them all and renders only the rows near t
   expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(56);
 });
 
+test("The bar with 3 selected is one line, with Select all icon-only and nothing truncated", async ({ page }) => {
+  await page.goto("/?seed=5000");
+  await openCollection(page);
+  await page.getByRole("button", { name: "Select cards" }).click();
+  const rows = page.getByTestId("card-row");
+  for (const i of [0, 1, 2]) await rows.nth(i).getByRole("button").click();
+  const bar = page.getByTestId("selection-bar");
+  await expect(bar).toContainText("3 selected");
+  expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(56);
+  const all = (await page.getByRole("button", { name: "Select all" }).boundingBox())!;
+  expect(all.width).toBeGreaterThanOrEqual(48);
+  expect(all.height).toBeGreaterThanOrEqual(48);
+  const clipped = await bar.locator(".shown span").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).length);
+  expect(clipped).toBe(0);
+});
+
 test("Changing the set of three cards shows it on their rows", async ({ page }) => {
   await page.goto("/?seed=5000");
   await openCollection(page);

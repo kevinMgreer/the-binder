@@ -108,6 +108,17 @@ test("Select all takes the cards the search shows", async () => {
   expect(bar().textContent).toContain("2 selected");
 });
 
+test("Select all is an icon-only button that still selects the shown cards", async () => {
+  await renderList();
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Chrome" } });
+  click("Select cards");
+  const button = screen.getByRole("button", { name: "Select all" });
+  expect(button.textContent).toBe("");
+  expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+  fireEvent.click(button);
+  expect(bar().textContent).toContain("2 selected");
+});
+
 test("Cancel leaves selection mode and clears it", async () => {
   await renderList();
   await longPress(row("Ty Cobb"));
