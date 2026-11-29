@@ -103,7 +103,7 @@ The system SHALL draw titles and numbers in the slab face Roboto Slab (weights 6
 - **THEN** the title renders in Roboto Slab, the same as online
 
 ### Requirement: Type scale
-The system SHALL use these sizes and no others for text: 12 label (uppercase, letter-spaced 0.08em, sans 600, never small-caps variants, which shrink the capitals below 12), 14 body (sans 400, list player name 500), 16 primary button label (sans 600), 18 table number and group heading (slab 700), 28 screen title (slab 700), 32 stat number (slab 700), each in CSS px scaled by the phone's text size setting.
+The system SHALL use these sizes and no others for text: 12 label (uppercase, letter-spaced 0.08em, sans 600, never small-caps variants, which shrink the capitals below 12; the Showing line alone is letter-spaced 0.05em so it fits one line at 360 dp with 5000 cards), 14 body (sans 400, list player name 500), 16 primary button label (sans 600), 18 table number and group heading (slab 700), 28 screen title (slab 700), 32 stat number (slab 700), each in CSS px scaled by the phone's text size setting.
 
 #### Scenario: Sizes on the dashboard
 - **WHEN** the dashboard is shown at the default text size
@@ -112,6 +112,10 @@ The system SHALL use these sizes and no others for text: 12 label (uppercase, le
 #### Scenario: No stray sizes
 - **WHEN** every text element on the dashboard, list, detail, form, Settings and filter sheet is measured at the default text size
 - **THEN** each font size is one of 12, 14, 16, 18, 28 or 32 px
+
+#### Scenario: Showing line tracking
+- **WHEN** the cards grid shows the Showing line
+- **THEN** its letter-spacing computes to 0.05em of 12 px, and it stays on one line at 360 dp with 5000 cards
 
 ### Requirement: Generous spacing from tokens
 The system SHALL space every screen from these spacing tokens: `--gutter` 24 px (page sides), `--gap-section` 32 px (between sections), `--gap-field` 24 px (between form fields), `--gap-label` 8 px (a label to its value or field), `--pad-cell` 16 px (stat cell, Top teams row and fact row padding), `--pad-row` 16 px (the gap between a list thumbnail and its text; list rows themselves are padded 0 0 8 px so a row stays 112 dp), `--gap-frame` 12 px (between Recently added frames) and `--gap-caption` 8 px (frame to caption). List rows SHALL stay 112 dp high.
