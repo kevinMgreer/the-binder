@@ -219,6 +219,7 @@ test("Select all under the default takes owned cards only, and bulk edit has no 
 
 test("the dashboard shows the Wanted row only when N > 0 and opens the list with a Wanted chip", async () => {
   await renderApp("Dashboard");
+  await screen.findByRole("button", { name: "Wanted, 1" });
   click("Wanted, 1");
   await screen.findByTestId("shown");
   expect(shown()).toBe("Showing 1");
