@@ -41,7 +41,7 @@ Alternative: store owned counts on the set: goes stale on every card edit and sy
 Alternative: a separate "quick wanted" sheet: duplicates validation, the duplicate check and photos. $0.
 
 ### D7. CSV read in the WebView, parsed in the domain
-"Import checklist (CSV)" is an outlined button that clicks a hidden `<input type="file" accept=".csv,text/csv,text/plain">`; the file is read with `File.text()`. `parseChecklist(text)` in `src/domain/sets.ts` returns the rows or the first error (`{ line, message }`), following the set-tracker spec (header, quotes, blank lines, duplicates, 2,000 cap). The parse is a small hand-written splitter (double quotes may wrap a cell with commas; a doubled quote inside is one quote).
+"Import checklist (CSV)" is an outlined button that clicks a hidden `<input type="file" accept=".csv,text/csv,text/plain">`; the file is read with `File.text()`. `parseChecklist(text)` in `src/domain/sets.ts` returns the rows or the first error (`{ line, message }`), following the set-tracker spec (header, quotes, blank lines, duplicates, 2,000 cap). The parse is a small hand-written splitter (double quotes may wrap a cell with commas; a doubled quote inside is one quote; cells are trimmed; lines split on LF with a trailing CR dropped, so CRLF files read the same).
 Alternatives: a CSV library (a dependency for 20 lines), or a Capacitor file-picker plugin (a native dependency; Capacitor's WebView already serves file inputs through the Android file chooser). $0.
 
 ### D8. Look

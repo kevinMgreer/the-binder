@@ -5,7 +5,7 @@ Lets the owner track how complete a card set is: he defines a set by its size or
 ## ADDED Requirements
 
 ### Requirement: Track a set
-The system SHALL let the user track a set with a year, a manufacturer, a set name and a number of cards N, the cards then being numbered 1 to N. A set is identified by its year, manufacturer and set name together, and is shown as "year manufacturer set" (for example "2025 Topps Series 1"). The "Track a set" sheet SHALL hold the fields Year, Manufacturer, Set and Number of cards, the "Import checklist (CSV)" button, and a Save set button. Year SHALL follow the card form's year rule, Manufacturer and Set SHALL be required, and Number of cards SHALL be a whole number from 1 to 2000; a field that fails SHALL show its message and the set SHALL NOT be saved. A set whose year, manufacturer and set name all match a set already tracked (case and spacing ignored) SHALL NOT be saved, with the message "You already track this set". The set screen SHALL offer Edit set, which opens the same sheet filled in, and Delete set, which asks in a centred dialog with Keep focused; deleting a set SHALL remove only the set, never a card. Saving, editing or deleting a set SHALL record its last-edited time and queue it for sync.
+The system SHALL let the user track a set with a year, a manufacturer, a set name and a number of cards N, the cards then being numbered 1 to N. A set is identified by its year, manufacturer and set name together, and is shown as "year manufacturer set" (for example "2025 Topps Series 1"). The "Track a set" sheet SHALL hold the fields Year, Manufacturer, Set and Number of cards, the "Import checklist (CSV)" button, and a Save set button. Year SHALL follow the card form's year rule, Manufacturer and Set SHALL be required, and Number of cards SHALL be a whole number from 1 to 2000; a field that fails SHALL show its message and the set SHALL NOT be saved. A set whose year, manufacturer and set name all match another tracked set (not the one being edited, not a deleted one; case and spacing ignored) SHALL NOT be saved, with the message "You already track this set". The set screen SHALL offer Edit set, which opens the same sheet filled in, and Delete set, which asks in a centred dialog with Keep focused; deleting a set SHALL remove only the set, never a card. Saving, editing or deleting a set SHALL record its last-edited time and queue it for sync.
 
 #### Scenario: Track a set by size
 - **WHEN** the user taps "Track a set", enters year 2025, manufacturer "Topps", set "Series 1" and 350 cards, and taps Save set
@@ -29,6 +29,11 @@ The system SHALL let the user track a set with a year, a manufacturer, a set nam
 - **WHEN** the user tracks year 2025, manufacturer "Bowman" and set "Chrome"
 - **THEN** the set is saved and the Sets table shows both "2025 Bowman Chrome" and "2025 Topps Chrome"
 
+#### Scenario: Rename onto another tracked set
+- **GIVEN** tracked sets 2025 Topps "Series 1" and 2025 Topps "Series 2"
+- **WHEN** the user opens 2025 Topps "Series 2", taps Edit set, changes the set to "series 1" and taps Save set
+- **THEN** the set is not saved, the sheet shows "You already track this set", and both sets are unchanged
+
 #### Scenario: Edit the size
 - **GIVEN** a tracked set 2025 Topps "Series 1" with 350 cards
 - **WHEN** the user opens it, taps Edit set, changes the number to 360 and saves
@@ -44,7 +49,7 @@ The system SHALL let the user track a set with a year, a manufacturer, a set nam
 - **THEN** the dialog closes and the set is unchanged
 
 ### Requirement: Import a checklist
-The "Track a set" and "Edit set" sheets SHALL offer "Import checklist (CSV)", which opens the system file picker for one CSV file. Each line of the file SHALL be one card: the first cell its card number, the second cell (optional) its player; further cells SHALL be ignored, blank lines skipped, and a first line whose first cell is "number" or "#" (case ignored) SHALL be read as a header. A cell in double quotes MAY hold commas, and a doubled double quote inside it SHALL be read as one double quote. After a good import the sheet SHALL show "Checklist: M cards" and a "Remove checklist" button, and Number of cards SHALL show M and not be editable; the checklist's numbers, in file order, SHALL then be the set's numbers in place of 1 to N. A file with no card, with a blank number, with the same number twice (case and spacing ignored) or with more than 2000 cards SHALL be refused with a message naming the problem (and the line, where there is one), and the set SHALL stay as it was. "Remove checklist" SHALL return the set to numbers 1 to N with Number of cards editable again.
+The "Track a set" and "Edit set" sheets SHALL offer "Import checklist (CSV)", which opens the system file picker for one CSV file. Each line of the file SHALL be one card: the first cell its card number, the second cell (optional) its player; lines MAY end in LF or CRLF, each cell SHALL be trimmed of surrounding spaces, further cells SHALL be ignored, blank lines skipped, and a first line whose first cell is "number" or "#" (case ignored) SHALL be read as a header. A cell in double quotes MAY hold commas, and a doubled double quote inside it SHALL be read as one double quote. After a good import the sheet SHALL show "Checklist: M cards" and a "Remove checklist" button, and Number of cards SHALL show M and not be editable; the checklist's numbers, in file order, SHALL then be the set's numbers in place of 1 to N. A file with no card, with a blank number, with the same number twice (case and spacing ignored) or with more than 2000 cards SHALL be refused with a message naming the problem (and the line, where there is one), and the set SHALL stay as it was. "Remove checklist" SHALL return the set to numbers 1 to N with Number of cards editable again.
 
 #### Scenario: Import a checklist with players
 - **GIVEN** a CSV file with the lines `number,player`, `1,Shohei Ohtani`, `2,"Judge, Aaron"` and `US-3,Elly De La Cruz`
@@ -83,7 +88,7 @@ Only base cards SHALL count toward a set. An owned card SHALL count toward a tra
 - **THEN** it reads 0 of 10 owned
 
 ### Requirement: Set screen
-Tapping a row of the dashboard's Sets table SHALL open the set screen: a header block with the year, manufacturer and set name as the title and one muted line "N of M owned · K missing", a 1 px rule, then a "Missing" group as a ruled stat table with one row per missing number in the set's order (numbers 1 to N ascending, or the checklist's file order), each row at least 56 dp high with the number in the slab face at the left and the checklist's player, when there is one, after it; then the action row with Delete set (danger outlined) at the left and Edit set (filled) at the right, equal in width. With no number missing, the Missing group SHALL be replaced by a keyline box reading "Set complete". Android back SHALL return to the dashboard. The screen SHALL be drawn from the design tokens in both themes, with no text link.
+Tapping a row of the dashboard's Sets table SHALL open the set screen: a header block with the year, manufacturer and set name as the title and one muted line "N of M owned · K missing", a 1 px rule, then a "Missing" group as a ruled stat table with one row per missing number in the set's order (numbers 1 to N ascending, or the checklist's file order), each row at least 56 dp high with the number in the slab face at the left and the checklist's player, when there is one, after it; then the action row with Delete set (danger outlined) at the left and Edit set (filled) at the right, equal in width. With no number missing, the Missing group SHALL be replaced by a keyline box reading "Set complete". Android back SHALL return to the dashboard, and, like the card detail and settings screens, the set screen SHALL NOT show an on-screen Back button. The screen SHALL be drawn from the design tokens in both themes, with no text link.
 
 #### Scenario: Open a set
 - **GIVEN** a tracked set 2025 Topps "Series 1" of 5 cards and owned base cards numbered 1 and 3
@@ -96,7 +101,8 @@ Tapping a row of the dashboard's Sets table SHALL open the set screen: a header 
 - **THEN** the screen shows "2 of 2 owned · 0 missing" and "Set complete", and no Missing rows
 
 #### Scenario: Back to the dashboard
-- **WHEN** the set screen is shown and the user presses Android back
+- **GIVEN** the set screen is shown, with no button named Back
+- **WHEN** the user presses Android back
 - **THEN** the dashboard is shown
 
 ### Requirement: A missing number becomes a wanted card
