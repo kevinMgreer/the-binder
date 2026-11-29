@@ -179,7 +179,9 @@ export function CollectionScreen({ cards, filters, onFiltersChange, sort, onSort
             <Icon name="close" />
           </button>
           <p className="shown" aria-live="polite"><span className="count">{selection.chosen.length}</span>{" "}<span>selected</span></p>
-          <button onClick={selection.selectAll}>Select all</button>
+          <button className="icon-button" aria-label="Select all" onClick={selection.selectAll}>
+            <Icon name="selectAll" />
+          </button>
           <button ref={deleteRef} className="icon-button" aria-label="Delete" disabled={selection.chosen.length === 0} onClick={() => { setDeleteError(null); setDeleteOpen(true); }}>
             <Icon name="trash" />
           </button>
