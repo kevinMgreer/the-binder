@@ -20,7 +20,7 @@ interface Props {
 }
 
 export function Dashboard({ cards, update, onAdd, onNavigate, onSettings, onTile, onOpenCard }: Props) {
-  const { tiles, recent, teams, players } = useMemo(() => collectionStats(cards), [cards]);
+  const { tiles, recent, teams, players, wanted } = useMemo(() => collectionStats(cards), [cards]);
   /** Top teams and Top players: one ruled table, a row opens the list filtered to that name. */
   const ruled = (heading: string, testId: string, rows: TeamStat[], filters: (name: string) => Partial<Filters>) =>
     rows.length > 0 && (
@@ -65,6 +65,18 @@ export function Dashboard({ cards, update, onAdd, onNavigate, onSettings, onTile
           );
         })}
       </div>
+      {wanted > 0 && (
+        <div className="teams">
+          <button
+            className="team"
+            aria-label={`Wanted, ${wanted.toLocaleString()}`}
+            onClick={() => onTile({ label: "Wanted", filters: { show: "wanted" }, count: "match" })}
+          >
+            <span className="tile-label">Wanted</span>
+            <span className="team-count">{wanted.toLocaleString()}</span>
+          </button>
+        </div>
+      )}
       {ruled("Top teams", "team", teams, (name) => ({ team: name }))}
       {ruled("Top players", "player", players, (name) => ({ player: name }))}
       {recent.length > 0 && (

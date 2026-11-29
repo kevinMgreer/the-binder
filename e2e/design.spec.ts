@@ -118,6 +118,51 @@ test.describe("theme", () => {
   });
 });
 
+test.describe("wanted grid tile at 360 by 800", () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+
+  test("under Show All a wanted tile and the owned tile beside it have the same height and top edge", async ({ page }) => {
+    await page.goto("/");
+    await seed(page, [
+      { player: "Ty Cobb", year: 1909, quantity: 2, wanted: true },
+      { player: "Honus Wagner", year: 1909 },
+    ]);
+    await page.getByRole("button", { name: "Grid view", exact: true }).click();
+    await page.getByRole("button", { name: /^Filter/ }).click();
+    await page.getByRole("radio", { name: "All" }).check();
+    await page.keyboard.press("Escape");
+    const wanted = page.getByTestId("card-tile").filter({ hasText: "Wanted" });
+    const owned = page.getByTestId("card-tile").filter({ hasNotText: "Wanted" });
+    await expect(wanted).toHaveCount(1);
+    const w = (await wanted.boundingBox())!;
+    const o = (await owned.boundingBox())!;
+    expect(w.y).toBeCloseTo(o.y, 0);
+    expect(w.height).toBeCloseTo(o.height, 0);
+  });
+});
+
+test.describe("Wanted row at 360 by 800", () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+
+  test("the row is as wide as the tiles, ruled in ink, at least 48 tall, with a slab count", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(async () => {
+      const { makeCard } = await import("/src/domain/fixtures.ts");
+      await (window as unknown as Win).__ports.collection.putMany([makeCard({ player: "Ty Cobb", wanted: true })]);
+    });
+    await page.reload();
+    const row = page.getByRole("button", { name: "Wanted, 1" });
+    await expect(row).toBeVisible();
+    const block = page.locator(".teams").filter({ has: row });
+    const [tiles, box] = await Promise.all([page.locator(".tiles").boundingBox(), block.boundingBox()]);
+    expect(box!.width).toBeCloseTo(tiles!.width, 0);
+    expect(box!.height).toBeGreaterThanOrEqual(48);
+    expect(await css(block, "border-top-width")).toBe("1px");
+    expect(await css(block, "border-top-color")).toBe("rgb(28, 43, 74)");
+    expect(await css(row.locator(".team-count"), "font-family")).toContain("Roboto Slab");
+  });
+});
+
 for (const size of PHONES) {
   test.describe(`collection list at ${size.width} by ${size.height}`, () => {
     test.use({ viewport: size });
@@ -1151,7 +1196,7 @@ test.describe("Form actions", () => {
     const sheet = page.getByRole("dialog", { name: "Filter and sort" });
     await page.getByRole("button", { name: /^Filter and sort/ }).click();
     const rows = await sheet.locator("label.check:has(input[type=radio])").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
-    expect(rows.length).toBe(6);
+    expect(rows.length).toBe(9); // 4 sort fields, 2 directions, then Show: Owned, Wanted, All
     for (const h of rows) expect(h).toBeGreaterThanOrEqual(47.5);
     expect(Math.max(...rows.slice(0, 4)) - Math.min(...rows.slice(0, 4))).toBeLessThan(1);
     expect(rows[4]).toBeCloseTo(rows[5], 0);

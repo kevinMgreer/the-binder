@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { CONDITIONS, type Card, type CardSide, type Suggestion } from "../domain/card";
 import { isSerialNumbered } from "../domain/format";
-import { findDuplicate, lastNameKey } from "../domain/query";
+import { findDuplicate, findOwnedMatch, lastNameKey } from "../domain/query";
 import { REQUIRED_FIELDS, validateCard, type FieldErrors, type FieldKey } from "../domain/schema";
 import { AuthExpiredError, DailyLimitError, type CapturedPhoto, type Photos } from "../ports";
 import { Field, fieldId } from "./Field";
@@ -35,6 +35,7 @@ interface Draft {
   condition: string;
   quantity: string;
   notes: string;
+  wanted: boolean;
 }
 
 /** The list entry a stored condition equals ignoring case, else the stored value. */
@@ -76,6 +77,7 @@ function toDraft(c?: Card): Draft {
     condition: c?.grading.kind === "raw" ? listedCondition(c.grading.condition) : "",
     quantity: String(c?.quantity ?? 1),
     notes: c?.notes ?? "",
+    wanted: c?.wanted ?? false,
   };
 }
 
@@ -114,6 +116,7 @@ function toCard(d: Draft, existing: Card | undefined, source: Card["source"]): C
       : { kind: "raw", condition: d.condition.trim() },
     quantity: Number(d.quantity),
     notes: d.notes,
+    wanted: d.wanted ? true : undefined,
     photos: existing?.photos ?? { front: null, back: null },
     source,
     createdAt: existing?.createdAt ?? now,
@@ -331,6 +334,7 @@ export function CardForm({ card, cards, onSave, onCancel }: Props) {
     >
       <h2>{card ? "Edit card" : "Add card"}</h2>
       <div className="title-rule" aria-hidden="true" />
+      {check("wanted", "Wanted (I don't have it yet)")}
       <div className="photo-tiles">
         {(["front", "back"] as const).map((side) => (
           <PhotoSlot
@@ -359,6 +363,10 @@ export function CardForm({ card, cards, onSave, onCancel }: Props) {
       {text("subset", "Subset")}
       {text("insert", "Insert")}
       {text("cardNumber", "Card number", "cardNumber")}
+      {/* Always mounted so a screen reader announces the text when it appears. */}
+      <p className="hint owned-note" aria-live="polite">
+        {draft.wanted && findOwnedMatch(cards, toCard(draft, card, "manual")) ? "You already own this card. You can still save it as wanted." : ""}
+      </p>
       {text("parallel", "Parallel")}
       {check("serialNumbered", "Serial-numbered")}
       {draft.serialNumbered && (
