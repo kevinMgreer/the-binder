@@ -23,7 +23,7 @@
 ## 4. On the phone
 
 - [x] 4.1 `docs/device-checklist.md`, under "Collection list": add a wanted card with no photo, see it under Show Wanted and in "N wanted" on the dashboard and not in the tiles, sync, reinstall or restore from Drive and see it still wanted, then Mark as owned and see it in the default list and the counts after the next sync. Verify: the lines are in the file.
-- [ ] 4.2 Phone run of the 4.1 lines on the debug build (owner). Verify: ticked with the build version, or a desk todo opened for what fails.
+- [x] 4.2 (passed 2026-11-28 on the dev build of PR #69) Phone run of the 4.1 lines on the debug build (owner). Verify: ticked with the build version, or a desk todo opened for what fails.
 
 ## 5. Close out
 
