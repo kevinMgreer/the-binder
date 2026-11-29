@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Tracked sets sync with the collection
-The system SHALL keep the tracked sets in the same Drive data file as the cards, as a list beside the card list, each set readable as text (year, set name, number of cards, and the checklist's numbers and players when it has one). The schema version SHALL stay 2. A data file without a set list, from Drive or on the device, SHALL load with no tracked sets and SHALL NOT be rewritten only to add an empty list. Tracked sets SHALL be kept on the device for offline use, a change to a set SHALL count as one pending change in the sync indicator until it is in Drive, and sets SHALL merge between devices per set by last-edited time, a deleted set included, the same way cards merge. Signing out SHALL remove the tracked sets from the device with the cards.
+The system SHALL keep the tracked sets in the same Drive data file as the cards, as a list beside the card list, each set readable as text (year, manufacturer, set name, number of cards, and the checklist's numbers and players when it has one). The schema version SHALL stay 2. A data file without a set list, from Drive or on the device, SHALL load with no tracked sets and SHALL NOT be rewritten only to add an empty list. Tracked sets SHALL be kept on the device for offline use, a change to a set SHALL count as one pending change in the sync indicator until it is in Drive, and sets SHALL merge between devices per set by last-edited time, a deleted set included, the same way cards merge. Signing out SHALL remove the tracked sets from the device with the cards.
 
 #### Scenario: Old data file without sets
 - **GIVEN** a Drive data file with cards and no set list

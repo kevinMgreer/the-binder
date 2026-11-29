@@ -1,6 +1,6 @@
 ## Context
 
-See proposal.md for why. Today the Drive data file (`collection.json`) is `{ schemaVersion: 2, updatedAt, cards }` (`CollectionFile` in `src/domain/card.ts`), read without validation by `DriveRemoteStore.readCollection`. The device copy is Dexie (`src/adapters/db.ts`, version 2: `cards`, `outbox` keyed by `cardId`, photo tables, `meta`). `SyncEngine.pullMergePush` (`src/sync/engine.ts`) merges local and remote cards with `merge` (`src/sync/merge.ts`: union by id, latest `updatedAt` wins, tombstones via `deletedAt`, purged after 90 days), skips the write when the merged list equals the remote one, and clears the `outbox` rows it pushed. The Wanted mark (T-64) is `Card.wanted?: boolean`. Filters match the set name with `key()` in `src/domain/query.ts` (trim, case-insensitive). `CardForm` takes `card?: Card` and treats a given card as an edit. `App.tsx` routes with a `View` union; Android back is handled there.
+See proposal.md for why. Today the Drive data file (`collection.json`) is `{ schemaVersion: 2, updatedAt, cards }` (`CollectionFile` in `src/domain/card.ts`), read without validation by `DriveRemoteStore.readCollection`. The device copy is Dexie (`src/adapters/db.ts`, version 2: `cards`, `outbox` keyed by `cardId`, photo tables, `meta`). `SyncEngine.pullMergePush` (`src/sync/engine.ts`) merges local and remote cards with `merge` (`src/sync/merge.ts`: union by id, latest `updatedAt` wins, tombstones via `deletedAt`, purged after 90 days), skips the write when the merged list equals the remote one, and clears the `outbox` rows it pushed. The Wanted mark (T-64) is `Card.wanted?: boolean`. Filters match the manufacturer and the set name with `key()` in `src/domain/query.ts` (trim, case-insensitive). `Card.manufacturer` is a plain string that may be empty (only player, year and set are required on a card). `CardForm` takes `card?: Card` and treats a given card as an edit. `App.tsx` routes with a `View` union; Android back is handled there.
 
 ## Goals / Non-Goals
 
@@ -17,7 +17,7 @@ See proposal.md for why. Today the Drive data file (`collection.json`) is `{ sch
 ## Decisions
 
 ### D1. A set is its own record in the data file
-`CardSet = { id, year, set, size, checklist: { number: string; player: string }[] | null, updatedAt, deletedAt }` in new `src/domain/sets.ts`, stored as `CollectionFile.sets?: CardSet[]`. The total is `checklist?.length ?? size`; with a checklist, `size` is kept equal to its length.
+`CardSet = { id, year, manufacturer, set, size, checklist: { number: string; player: string }[] | null, updatedAt, deletedAt }` in new `src/domain/sets.ts`, stored as `CollectionFile.sets?: CardSet[]`. The total is `checklist?.length ?? size`; with a checklist, `size` is kept equal to its length.
 Alternatives: (a) a separate `sets.json` in the Drive folder: a second file to find, version and conflict-check, roughly doubling the remote store's file code; (b) a special Card with a marker: pollutes every card query, count and filter. One optional list in the one file is the least code and keeps "one human-readable file". $0: same Drive file, a few KB more.
 
 ### D2. Schema version stays 2, the list is optional
@@ -33,11 +33,11 @@ Alternatives: a second outbox table (a second pending count to add up and clear)
 Alternative: whole-list last-writer-wins for sets: two devices tracking different sets would lose one. $0.
 
 ### D5. Completion is computed, never stored
-`setProgress(cards, sets)` in `src/domain/sets.ts` makes one pass over the cards: for each owned base card (`!wanted && !parallel && !insert`), key `year|key(set)` to a set of normalised numbers; wanted cards go to a second map (number to card id) for the Wanted tag. Each set then reads its numbers against the map. Number normalisation: trim, drop a leading `#`, lower-case, and strip leading zeros from an all-digit number. The dashboard calls it in a `useMemo` on `[cards, sets]`, separate from `collectionStats`, so the tile memo test is untouched. 5,000 cards and 20 sets is one pass plus 20 x 2,000 lookups at worst.
+`setProgress(cards, sets)` in `src/domain/sets.ts` makes one pass over the cards: for each owned base card (`!wanted && !parallel && !insert`; `subset` is not checked, so subset cards count), key `year|key(manufacturer)|key(set)` to a set of normalised numbers (the owner's ruling: a set is year + manufacturer + set name); wanted cards go to a second map (number to card id) for the Wanted tag. Each set then reads its numbers against the map. Number normalisation: trim, drop a leading `#`, lower-case, and strip leading zeros from an all-digit number. The dashboard calls it in a `useMemo` on `[cards, sets]`, separate from `collectionStats`, so the tile memo test is untouched. 5,000 cards and 20 sets is one pass plus 20 x 2,000 lookups at worst.
 Alternative: store owned counts on the set: goes stale on every card edit and sync. $0.
 
 ### D6. Prefilled Add form, not a new form
-`CardForm` gets an optional `start?: Partial<Pick<Card, "player" | "year" | "set" | "cardNumber" | "wanted">>` used only when `card` is absent; it seeds the draft, so the form is not dirty until the user types and Cancel leaves at once. `App.tsx` gets `{ name: "set"; id }` and lets the form and detail views return to it (their `from` widens to a return target that can name a set id). Back from the set screen goes to the dashboard.
+`CardForm` gets an optional `start?: Partial<Pick<Card, "player" | "year" | "manufacturer" | "set" | "cardNumber" | "wanted">>` used only when `card` is absent; it seeds the draft, so the form is not dirty until the user types and Cancel leaves at once. `App.tsx` gets `{ name: "set"; id }` and lets the form and detail views return to it (their `from` widens to a return target that can name a set id). Back from the set screen goes to the dashboard.
 Alternative: a separate "quick wanted" sheet: duplicates validation, the duplicate check and photos. $0.
 
 ### D7. CSV read in the WebView, parsed in the domain
@@ -45,7 +45,7 @@ Alternative: a separate "quick wanted" sheet: duplicates validation, the duplica
 Alternatives: a CSV library (a dependency for 20 lines), or a Capacitor file-picker plugin (a native dependency; Capacitor's WebView already serves file inputs through the Android file chooser). $0.
 
 ### D8. Look
-The Sets table reuses the Top teams/Top players ruled table markup and CSS (name left, Slab count right). The set screen reuses the card detail header block (`header.detail-head`), the ruled stat-table rows, the existing Tag for "Wanted", the empty-state keyline box, `ConfirmDialog` for Delete, and the Delete/Edit action-row pair. The Track/Edit sheet uses `Sheet` and `Field`. DESIGN.md gains a "Sets" component paragraph. No new token.
+The Sets table reuses the Top teams/Top players ruled table markup and CSS (name left, Slab count right). The set screen reuses the card detail header block (`header.detail-head`), the ruled stat-table rows, the existing Tag for "Wanted", the empty-state keyline box, `ConfirmDialog` for Delete, and the Delete/Edit action-row pair. The Track/Edit sheet uses `Sheet` and `Field` (Year, Manufacturer, Set, Number of cards). A set's label everywhere is "year manufacturer set". DESIGN.md gains a "Sets" component paragraph. No new token.
 
 ## Risks / Trade-offs
 
@@ -53,6 +53,7 @@ The Sets table reuses the Top teams/Top players ruled table markup and CSS (name
 - [The Android WebView file chooser may not open from a hidden file input on this phone] → Covered by the owner phone check; fallback is a native picker plugin in a follow-up.
 - [The CSV from a checklist site may use semicolons or another encoding] → The error names the line; the owner can re-save as CSV. Not handled further.
 - [A large checklist in the data file] → Capped at 2,000 rows, about 80 KB at worst.
+- [Cards saved with an empty or differently spelled manufacturer ("Topps Inc.") never count toward a set] → By the ruling, manufacturer is part of the set's identity. The owner finds them with the Manufacturer filter and fixes them. No alias list.
 - [Card numbers with letters ("US-3") never match a size-only set] → By design: size-only sets are numbers 1 to N; such sets need a checklist.
 
 ## Migration Plan
