@@ -18,12 +18,10 @@ test("Deleting three selected cards: one-row bar, 48px trash, confirm removes th
   const box = (await trash.boundingBox())!;
   expect(box.width).toBeGreaterThanOrEqual(48);
   expect(box.height).toBeGreaterThanOrEqual(48);
-  await page.screenshot({ path: "scratch/bulk-delete-selection.png" });
 
   await trash.click();
   const dialog = page.getByRole("alertdialog", { name: "Delete cards" });
   await expect(dialog).toContainText("Delete 3 cards?");
-  await page.screenshot({ path: "scratch/bulk-delete-dialog.png" });
 
   await dialog.getByRole("button", { name: "Delete" }).click();
   await expect(bar).toHaveCount(0);
