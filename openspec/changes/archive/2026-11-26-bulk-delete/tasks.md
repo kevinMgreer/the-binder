@@ -24,4 +24,4 @@
 
 ## 5. On the phone (owner)
 
-- [ ] 5.1 Owner: delete 3 cards on a dev build, sync, and check a fresh install doesn't bring them back. Verify: ticked with the build version, or a desk todo opened for what fails.
+- [x] 5.1 (passed 2026-11-28 on the dev build of PR #68) Owner: delete 3 cards on a dev build, sync, and check a fresh install doesn't bring them back. Verify: ticked with the build version, or a desk todo opened for what fails.

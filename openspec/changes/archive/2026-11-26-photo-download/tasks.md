@@ -20,4 +20,4 @@
 
 ## 4. On the phone
 
-- [ ] 4.1 Owner: on the dev build, save a front and a back and see both in Gallery or Google Photos; the checklist line from 3.7 passes. Verify: ticked after the phone check.
+- [x] 4.1 (passed 2026-11-28 on the dev build of PR #65) Owner: on the dev build, save a front and a back and see both in Gallery or Google Photos; the checklist line from 3.7 passes. Verify: ticked after the phone check.

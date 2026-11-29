@@ -14,4 +14,4 @@
 
 ## 4. On the phone
 
-- [ ] 4.1 Add a line to `docs/device-checklist.md` and run it on the phone: on a numbered parallel and on a graded card, tap "Check sold prices"; the phone's browser (not the app) opens eBay sold listings, and the results are that card. Verify: ticked after the phone check.
+- [x] 4.1 (passed 2026-11-28 on the dev build of PR #67) Add a line to `docs/device-checklist.md` and run it on the phone: on a numbered parallel and on a graded card, tap "Check sold prices"; the phone's browser (not the app) opens eBay sold listings, and the results are that card. Verify: ticked after the phone check.
